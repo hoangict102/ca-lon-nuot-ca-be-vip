@@ -196,48 +196,52 @@
 
     #diet-bar {
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-      z-index: 20; pointer-events: none; max-width: calc(100% - 16px);
+      z-index: 20; pointer-events: none; max-width: calc(100% - 140px);
     }
-    .diet-pill { padding: 4px 8px; gap: 5px; }
+    @media (min-width: 640px) { #diet-bar { max-width: calc(100% - 16px); } }
+    .diet-pill { padding: 3px 6px; gap: 4px; }
     @media (min-width: 640px) { .diet-pill { padding: 5px 12px; gap: 7px; } }
     .diet-lbl { font-size: 11px; font-weight: 900; color: var(--ink-soft); white-space: nowrap; display: none; }
     @media (min-width: 640px) { .diet-lbl { display: inline; } }
-    #diet-icons { display: flex; align-items: center; gap: 4px; }
+    #diet-icons { display: flex; align-items: center; gap: 3px; }
+    @media (min-width: 640px) { #diet-icons { gap: 5px; } }
     .diet-slot {
-      position: relative; width: 34px; height: 26px; border-radius: 9px;
+      position: relative; width: 30px; height: 24px; border-radius: 8px;
       border: 2px solid #1FA876; background: #E5FBF1;
       display: flex; align-items: center; justify-content: center;
     }
     @media (min-width: 640px) { .diet-slot { width: 44px; height: 32px; border-radius: 11px; } }
     .diet-slot.danger { background: #FFF1F3; border-color: #F0A0B0; opacity: 0.56; transform: scale(0.94); }
-    .diet-slot canvas { width: 30px; height: 22px; }
+    .diet-slot canvas { width: 26px; height: 20px; }
     @media (min-width: 640px) { .diet-slot canvas { width: 38px; height: 26px; } }
     .diet-mark {
-      position: absolute; top: -5px; right: -5px; width: 14px; height: 14px; border-radius: 50%;
+      position: absolute; top: -5px; right: -5px; width: 13px; height: 13px; border-radius: 50%;
       font-size: 8px; font-weight: 900; color: #FFF; border: 1.5px solid var(--ink);
       background: #2BD496; display: flex; align-items: center; justify-content: center;
     }
     .diet-slot.danger .diet-mark { background: #FF5C77; }
 
-    /* Nút TÁP TỐC điện thoại */
+    /* Nút TÁP TỐC điện thoại gọn góc dưới phải */
     #mobile-dash-btn {
-      display: none; position: absolute; bottom: 50px; right: 14px; z-index: 26;
-      width: 68px; height: 68px; border-radius: 50%;
+      display: none; position: absolute; bottom: 10px; right: 10px; z-index: 26;
+      width: 56px; height: 56px; border-radius: 50%;
       background: linear-gradient(180deg, #FFE066 0%, #FFA726 100%);
-      border: 3.5px solid var(--ink);
-      box-shadow: 0 5px 0 rgba(20, 54, 79, 0.34), 0 10px 20px rgba(7, 37, 62, 0.28);
+      border: 3px solid var(--ink);
+      box-shadow: 0 4px 0 rgba(20, 54, 79, 0.34), 0 8px 16px rgba(7, 37, 62, 0.25);
       align-items: center; justify-content: center; flex-direction: column;
       cursor: pointer; touch-action: none; padding: 0;
     }
+    @media (min-width: 640px) { #mobile-dash-btn { width: 66px; height: 66px; bottom: 24px; right: 16px; } }
     .touch-device #mobile-dash-btn { display: flex; }
     #mobile-dash-btn.pressed { transform: scale(0.92) translateY(3px); background: linear-gradient(180deg, #FF944D 0%, #FF6426 100%); }
-    #mobile-dash-btn .ring-svg { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); pointer-events: none; transform: rotate(-90deg); }
-    #mobile-dash-btn .dash-txt { font-size: 9px; font-weight: 900; color: var(--ink); text-transform: uppercase; margin-top: 1px; }
+    #mobile-dash-btn .ring-svg { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; transform: rotate(-90deg); }
+    #mobile-dash-btn .dash-txt { font-size: 8px; font-weight: 900; color: var(--ink); text-transform: uppercase; margin-top: 0; }
 
     #joy-hint {
-      display: none; position: absolute; bottom: 58px; left: 14px; z-index: 22; pointer-events: none;
+      display: none; position: absolute; bottom: 44px; left: 50%; transform: translateX(-50%); z-index: 22; pointer-events: none;
       background: rgba(20, 54, 79, 0.78); color: #FFFDF7; border: 2px solid rgba(255, 255, 255, 0.55);
-      border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 800;
+      border-radius: 999px; padding: 4px 10px; font-size: 10.5px; font-weight: 800; white-space: nowrap;
+      transition: opacity 0.35s ease;
     }
     .touch-device #joy-hint.show { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -1728,46 +1732,94 @@
       };
 
       let VW = 800, VH = 600, DPR = Math.min(window.devicePixelRatio || 1, 2);
-      let WORLD_W = 800, WORLD_H = 600;
-      const SURFACE_Y = 74;
+      let WORLD_W = 1600, WORLD_H = 600;
+      const SURFACE_Y = 70;
 
-      let scenery = { weeds: [], corals: [], bubbles: [], landmarks: [] };
+      // Hệ số tỉ lệ cá/quái theo chiều rộng màn hình (điện thoại 390px -> ~0.60x, máy tính >= 680px -> 1.0x)
+      function getEntityScale() {
+        return Math.max(0.58, Math.min(1.0, VW / 680));
+      }
+
+      function computeWorldDims(st) {
+        const sc = st ? st.worldScale : 1.0;
+        const horizMult = VW < 640 ? Math.max(2.9, sc * 2.2) : Math.max(2.35, sc * 1.65);
+        WORLD_W = Math.floor(VW * horizMult);
+        WORLD_H = Math.floor(VH * (VW < 640 ? 1.04 : Math.max(1.0, 1 + (sc - 1) * 0.28)));
+      }
+
+      let scenery = { weeds: [], corals: [], bubbles: [], landmarks: [], farHills: [], midHills: [] };
 
       function buildSceneryForStage(st) {
+        computeWorldDims(st);
         const sc = st ? st.worldScale : 1.0;
-        WORLD_W = Math.floor(VW * sc);
-        WORLD_H = Math.floor(VH * Math.max(1.0, 1 + (sc - 1) * 0.6));
-        scenery = { weeds: [], corals: [], bubbles: [], landmarks: [] };
+        const es = getEntityScale();
+        scenery = { weeds: [], corals: [], bubbles: [], landmarks: [], farHills: [], midHills: [] };
 
-        const wc = Math.max(8, Math.floor(WORLD_W / 95));
-        for (let i = 0; i < wc; i++) {
-          const isKelp = st && st.theme === 'kelp';
-          scenery.weeds.push({
-            x: (i + 0.35 + Math.random() * 0.4) * (WORLD_W / wc),
-            h: (isKelp ? 110 : 52) + Math.random() * (isKelp ? 130 : 72),
-            ph: Math.random() * 6,
-            col: i % 2 === 0 ? '#27C28D' : '#1BA37B',
-            w: (isKelp ? 13 : 9) + Math.random() * 6,
+        // 2 lớp núi/rạn đá xa & trung cảnh tạo chiều sâu Parallax khi bơi trái <-> phải!
+        const farCount = Math.max(7, Math.floor(WORLD_W / 240));
+        for (let i = 0; i < farCount; i++) {
+          scenery.farHills.push({
+            x: (i / farCount) * WORLD_W * 0.65,
+            w: 190 + Math.random() * 170,
+            h: 85 + Math.random() * 105,
           });
         }
-        const cc = Math.max(6, Math.floor(WORLD_W / 150));
+        const midCount = Math.max(9, Math.floor(WORLD_W / 190));
+        for (let i = 0; i < midCount; i++) {
+          scenery.midHills.push({
+            x: (i / midCount) * WORLD_W * 0.85,
+            w: 130 + Math.random() * 130,
+            h: 55 + Math.random() * 75,
+          });
+        }
+
+        // Vùng 1 (Trái: Vịnh San Hô) nhiều san hô màu; Vùng 2 (Giữa: Rừng Tảo) tảo cao rậm; Vùng 3 (Phải: Di Tích) cột đá & kho báu!
+        const wc = Math.max(14, Math.floor(WORLD_W / 85));
+        for (let i = 0; i < wc; i++) {
+          const wx = (i + 0.3 + Math.random() * 0.4) * (WORLD_W / wc);
+          const ratio = wx / WORLD_W;
+          const inKelpZone = (ratio >= 0.30 && ratio <= 0.68) || (st && st.theme === 'kelp');
+          scenery.weeds.push({
+            x: wx,
+            h: ((inKelpZone ? 105 : 44) + Math.random() * (inKelpZone ? 115 : 52)) * Math.max(0.75, es),
+            ph: Math.random() * 6,
+            col: inKelpZone ? (i % 2 === 0 ? '#1FB580' : '#148F68') : (i % 2 === 0 ? '#27C28D' : '#1BA37B'),
+            w: ((inKelpZone ? 12 : 8) + Math.random() * 5) * Math.max(0.75, es),
+          });
+        }
+
+        const cc = Math.max(10, Math.floor(WORLD_W / 125));
         const cols = ['#FF8B7B', '#FFB76B', '#C79BFF', '#FF85B3', '#6CE5C2'];
         for (let i = 0; i < cc; i++) {
-          scenery.corals.push({ x: (i + 0.45) * (WORLD_W / cc), r: 17 + Math.random() * 16, col: cols[i % cols.length] });
+          const cx = (i + 0.35 + Math.random() * 0.3) * (WORLD_W / cc);
+          const ratio = cx / WORLD_W;
+          const coralBoost = ratio < 0.36 ? 1.28 : 0.88;
+          scenery.corals.push({
+            x: cx,
+            r: (15 + Math.random() * 14) * coralBoost * Math.max(0.72, es),
+            col: cols[i % cols.length],
+          });
         }
-        const bc = Math.floor(32 * sc);
+
+        const bc = Math.floor(38 * Math.max(1.2, sc));
         for (let i = 0; i < bc; i++) {
-          scenery.bubbles.push({ x: Math.random() * WORLD_W, y: SURFACE_Y + Math.random() * (WORLD_H - SURFACE_Y), r: 2.5 + Math.random() * 6, spd: 18 + Math.random() * 30, ph: Math.random() * 6 });
+          scenery.bubbles.push({ x: Math.random() * WORLD_W, y: SURFACE_Y + Math.random() * (WORLD_H - SURFACE_Y), r: (2 + Math.random() * 5) * Math.max(0.75, es), spd: 18 + Math.random() * 28, ph: Math.random() * 6 });
         }
-        // Công trình bối cảnh riêng từng cửa (Thuyền gỗ / Tàu đắm / Núi lửa / Đền Atlantis)
+
+        // Công trình biến đổi cảnh quan dọc theo hồ dài: Vòm đá ngầm (giữa) + Di tích / Kho báu / Tàu đắm (phải)!
+        scenery.landmarks.push(
+          { type: 'arch', x: WORLD_W * 0.44, y: WORLD_H - 26, scale: Math.max(0.72, es) },
+          { type: 'rock', x: WORLD_W * 0.56, y: WORLD_H - 26, scale: Math.max(0.72, es) },
+          { type: 'pillar', x: WORLD_W * 0.74, y: WORLD_H - 28, h: Math.round(115 * Math.max(0.72, es)) },
+          { type: 'chest', x: WORLD_W * 0.83, y: WORLD_H - 30, scale: Math.max(0.75, es) },
+          { type: 'pillar', x: WORLD_W * 0.91, y: WORLD_H - 28, h: Math.round(92 * Math.max(0.72, es)) }
+        );
         if (st && st.theme === 'shipwreck') {
-          scenery.landmarks.push({ type: 'ship', x: WORLD_W * 0.52, y: WORLD_H - 36 });
+          scenery.landmarks.push({ type: 'ship', x: WORLD_W * 0.62, y: WORLD_H - 34 });
         } else if (st && st.theme === 'volcano') {
-          scenery.landmarks.push({ type: 'volcano', x: WORLD_W * 0.3, y: WORLD_H - 30 }, { type: 'volcano', x: WORLD_W * 0.72, y: WORLD_H - 30 });
-        } else if (st && st.theme === 'atlantis') {
-          for (let i = 0; i < 4; i++) scenery.landmarks.push({ type: 'pillar', x: WORLD_W * (0.18 + i * 0.21), y: WORLD_H - 30, h: 120 + (i % 2) * 50 });
+          scenery.landmarks.push({ type: 'volcano', x: WORLD_W * 0.34, y: WORLD_H - 28 }, { type: 'volcano', x: WORLD_W * 0.78, y: WORLD_H - 28 });
         } else if (st && st.theme === 'boats') {
-          scenery.landmarks.push({ type: 'boat', x: WORLD_W * 0.32, y: SURFACE_Y - 12 }, { type: 'boat', x: WORLD_W * 0.72, y: SURFACE_Y - 12 });
+          scenery.landmarks.push({ type: 'boat', x: WORLD_W * 0.3, y: SURFACE_Y - 12 }, { type: 'boat', x: WORLD_W * 0.7, y: SURFACE_Y - 12 });
         }
       }
 
@@ -1780,9 +1832,8 @@
         canvas.height = Math.floor(VH * DPR);
         ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         if (typeof state !== 'undefined' && state.mode === 'playing') {
-          const st = STAGES[state.stageIdx];
-          WORLD_W = Math.floor(VW * st.worldScale);
-          WORLD_H = Math.floor(VH * Math.max(1.0, 1 + (st.worldScale - 1) * 0.6));
+          computeWorldDims(STAGES[state.stageIdx]);
+          if (state.player) state.player.targetRadius = getSizeInfo().radius;
         } else {
           buildSceneryForStage(STAGES[0]);
         }
@@ -1850,15 +1901,20 @@
         firstEatGuided: false,
         speciesIntroCooldown: 0,
         speciesToastTimer: 0,
+        joyHintTimer: 0,
       };
 
       resize();
 
       function getStage() { return STAGES[Math.min(state.stageIdx, STAGES.length - 1)]; }
-      function getSizeInfo() { return SIZE_STAGES[Math.min(state.sizeStep, SIZE_STAGES.length - 1)]; }
+      function getSizeInfo() {
+        const base = SIZE_STAGES[Math.min(state.sizeStep, SIZE_STAGES.length - 1)];
+        return { ...base, radius: Math.max(12, Math.round(base.radius * getEntityScale())) };
+      }
 
-      // Quy đổi 4 loài của cửa hiện tại theo chuỗi nối tiếp (slot 0 = bé nhất, slot 3 = to nhất -> bé nhất cửa sau)
+      // Quy đổi 4 loài của cửa hiện tại theo chuỗi nối tiếp & tỉ lệ vừa vặn màn hình!
       function getStageSpeciesEntries(st = getStage()) {
+        const es = getEntityScale();
         return st.speciesPool.map((key, slot) => {
           const base = ENEMY_DB.find(e => e.key === key) || ENEMY_DB[0];
           const spec = STAGE_SLOT_SPECS[Math.min(slot, STAGE_SLOT_SPECS.length - 1)];
@@ -1866,7 +1922,8 @@
             ...base,
             slot,
             tier: spec.stageTier,
-            r: spec.r,
+            r: Math.max(8, Math.round(spec.r * es)),
+            spd: Math.round(base.spd * (0.76 + 0.24 * es)),
             xp: spec.xp,
             pts: spec.pts + (st.num - 1) * 10,
             coins: Math.max(2, spec.coinMult * (1 + Math.floor(st.num * 0.6))),
@@ -2248,12 +2305,13 @@
       function spawnBoss() {
         const st = getStage();
         const cfg = st.boss;
+        const br = Math.max(28, Math.round(cfg.r * Math.max(0.68, getEntityScale())));
         sfx.bossWarn();
         state.bossTriggered = true;
-        const bx = Math.min(WORLD_W - cfg.r - 30, Math.max(cfg.r + 30, state.camX + VW * 0.78));
+        const bx = Math.min(WORLD_W - br - 30, Math.max(br + 30, state.camX + VW * 0.78));
         const by = Math.max(SURFACE_Y + 90, Math.min(WORLD_H - 110, state.player.y));
         state.boss = {
-          ...cfg, maxHp: cfg.hp,
+          ...cfg, r: br, maxHp: cfg.hp,
           x: bx, y: by,
           vx: -80, vy: 0, flip: -1,
           state: 'patrol', timer: 2.0, hitFlash: 0,
@@ -2372,6 +2430,7 @@
         ui.guideWrap.classList.add('hidden');
         state.introGuideTimer = 0;
         state.speciesIntroCooldown = 0.45;
+        state.joyHintTimer = 3.5;
         state.firstEatGuided = !!save.seenEncounters.opening;
 
         setupStageWorld();
@@ -2917,7 +2976,11 @@
 
         state.rushTimer -= dt;
         if (state.rushTimer <= 0 && !state.boss) { spawnMinnowRush(); state.rushTimer = 18 + Math.random() * 10; }
-        const maxFish = state.boss ? 8 : Math.min(28, Math.floor(13 * st.worldScale) + Math.floor(VW / 170));
+        if (state.joyHintTimer > 0) {
+          state.joyHintTimer -= dt;
+          if (state.joyHintTimer <= 0) ui.joyHint.classList.remove('show');
+        }
+        const maxFish = state.boss ? 7 : (VW < 640 ? 14 : Math.min(26, Math.floor(14 * st.worldScale) + Math.floor(VW / 180)));
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0 && state.enemies.length < maxFish) { spawnEnemy(state.boss ? 1 : null); state.spawnTimer = 0.48 + Math.random() * 0.36; }
         for (let i = state.warnings.length - 1; i >= 0; i--) { state.warnings[i].life -= dt; if (state.warnings[i].life <= 0) state.warnings.splice(i, 1); }
@@ -3010,7 +3073,35 @@
       function drawLandmarks(st) {
         scenery.landmarks.forEach((lm) => {
           ctx.save();
-          if (lm.type === 'ship') {
+          if (lm.type === 'arch') {
+            const s = lm.scale || 1;
+            ctx.translate(lm.x, lm.y); ctx.scale(s, s);
+            ctx.fillStyle = st.night ? 'rgba(30, 48, 78, 0.72)' : 'rgba(22, 108, 146, 0.42)';
+            ctx.strokeStyle = 'rgba(20, 54, 79, 0.35)'; ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 96, Math.PI, 0, false);
+            ctx.lineTo(66, 0);
+            ctx.arc(0, 0, 56, 0, Math.PI, true);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+          } else if (lm.type === 'rock') {
+            const s = lm.scale || 1;
+            ctx.translate(lm.x, lm.y); ctx.scale(s, s);
+            ctx.fillStyle = st.night ? 'rgba(42, 58, 86, 0.7)' : 'rgba(28, 122, 148, 0.44)';
+            ctx.beginPath(); ctx.ellipse(0, -14, 54, 28, -0.08, Math.PI, 0); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = 'rgba(39, 194, 141, 0.42)';
+            ctx.beginPath(); ctx.ellipse(-14, -26, 26, 10, -0.15, 0, Math.PI * 2); ctx.fill();
+          } else if (lm.type === 'chest') {
+            const s = lm.scale || 1;
+            ctx.translate(lm.x, lm.y); ctx.scale(s, s);
+            // Hào quang vàng từ rương kho báu vùng Phải
+            const cg = ctx.createRadialGradient(0, -18, 4, 0, -18, 46);
+            cg.addColorStop(0, 'rgba(255, 224, 102, 0.52)'); cg.addColorStop(1, 'rgba(255, 224, 102, 0)');
+            ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, -18, 46, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#9A5B2C'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-24, -26, 48, 26, 5) : ctx.rect(-24, -26, 48, 26); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FFD147'; ctx.fillRect(-24, -17, 48, 5);
+            ctx.beginPath(); ctx.arc(0, -14, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          } else if (lm.type === 'ship') {
             ctx.translate(lm.x, lm.y);
             ctx.fillStyle = 'rgba(65, 45, 32, 0.55)'; ctx.strokeStyle = 'rgba(20,54,79,0.4)'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(-110, 0); ctx.lineTo(-90, -52); ctx.lineTo(95, -42); ctx.lineTo(115, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -3021,9 +3112,9 @@
             ctx.fillStyle = 'rgba(255, 105, 65, 0.72)'; ctx.beginPath(); ctx.ellipse(0, -76, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
           } else if (lm.type === 'pillar') {
             ctx.translate(lm.x, lm.y);
-            ctx.fillStyle = 'rgba(222, 214, 186, 0.36)'; ctx.strokeStyle = 'rgba(20,54,79,0.28)'; ctx.lineWidth = 2.5;
-            ctx.fillRect(-16, -lm.h, 32, lm.h); ctx.strokeRect(-16, -lm.h, 32, lm.h);
-            ctx.fillRect(-24, -lm.h - 12, 48, 12); ctx.strokeRect(-24, -lm.h - 12, 48, 12);
+            ctx.fillStyle = 'rgba(222, 214, 186, 0.38)'; ctx.strokeStyle = 'rgba(20,54,79,0.28)'; ctx.lineWidth = 2.5;
+            ctx.fillRect(-15, -lm.h, 30, lm.h); ctx.strokeRect(-15, -lm.h, 30, lm.h);
+            ctx.fillRect(-22, -lm.h - 11, 44, 11); ctx.strokeRect(-22, -lm.h - 11, 44, 11);
           } else if (lm.type === 'boat') {
             ctx.translate(lm.x, lm.y);
             ctx.fillStyle = '#9A5B32'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
@@ -3034,29 +3125,35 @@
       }
 
       function drawMinimap() {
-        const st = getStage();
-        if (state.mode !== 'playing' || st.worldScale <= 1.05) return;
-        const mw = VW < 500 ? 84 : 118, mh = Math.round(mw * (WORLD_H / WORLD_W));
-        const mx = 10, my = VH - mh - 46;
+        if (state.mode !== 'playing' || WORLD_W <= VW + 40) return;
+        const isMob = VW < 640;
+        const mw = isMob ? 94 : 136;
+        const mh = isMob ? 26 : Math.max(30, Math.round(mw * (WORLD_H / WORLD_W)));
+        const mx = 10;
+        const my = isMob ? 56 : (VH - mh - 14);
         ctx.save();
-        ctx.fillStyle = 'rgba(11, 44, 72, 0.65)'; ctx.strokeStyle = 'rgba(255, 253, 247, 0.75)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(mx, my, mw, mh, 10) : ctx.rect(mx, my, mw, mh); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(11, 44, 72, 0.66)'; ctx.strokeStyle = 'rgba(255, 253, 247, 0.78)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(mx, my, mw, mh, 8) : ctx.rect(mx, my, mw, mh); ctx.fill(); ctx.stroke();
+        // 3 dải màu vùng dọc theo hồ dài (San Hô / Rừng Tảo / Di Tích)
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.22)'; ctx.fillRect(mx + 2, my + 2, (mw - 4) * 0.33, mh - 4);
+        ctx.fillStyle = 'rgba(39, 194, 141, 0.22)'; ctx.fillRect(mx + 2 + (mw - 4) * 0.33, my + 2, (mw - 4) * 0.34, mh - 4);
+        ctx.fillStyle = 'rgba(129, 140, 248, 0.22)'; ctx.fillRect(mx + 2 + (mw - 4) * 0.67, my + 2, (mw - 4) * 0.33, mh - 4);
         // Khung camera hiện tại
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.2;
-        ctx.strokeRect(mx + (state.camX / WORLD_W) * mw, my + (state.camY / WORLD_H) * mh, (VW / WORLD_W) * mw, (VH / WORLD_H) * mh);
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1.4;
+        ctx.strokeRect(mx + (state.camX / WORLD_W) * mw, my + (state.camY / WORLD_H) * mh, Math.min(mw, (VW / WORLD_W) * mw), Math.min(mh, (VH / WORLD_H) * mh));
         // Sò ngọc vàng
         state.clams.forEach((cl) => {
-          ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(mx + (cl.x / WORLD_W) * mw, my + (cl.y / WORLD_H) * mh, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFE066'; ctx.beginPath(); ctx.arc(mx + (cl.x / WORLD_W) * mw, my + (cl.y / WORLD_H) * mh, 2.3, 0, Math.PI * 2); ctx.fill();
         });
         // Boss chấm đỏ lớn
         if (state.boss) {
           ctx.fillStyle = state.boss.state === 'stunned' ? '#4ADE80' : '#FF4D6D';
-          ctx.beginPath(); ctx.arc(mx + (state.boss.x / WORLD_W) * mw, my + (state.boss.y / WORLD_H) * mh, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(mx + (state.boss.x / WORLD_W) * mw, my + (state.boss.y / WORLD_H) * mh, 4, 0, Math.PI * 2); ctx.fill();
         }
         // Người chơi chấm trắng sáng
         if (state.player) {
           ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(mx + (state.player.x / WORLD_W) * mw, my + (state.player.y / WORLD_H) * mh, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(mx + (state.player.x / WORLD_W) * mw, my + (state.player.y / WORLD_H) * mh, 3, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
@@ -3066,8 +3163,9 @@
         ctx.save();
         if (state.shake > 0.2) ctx.translate((Math.random() - 0.5) * state.shake, (Math.random() - 0.5) * state.shake);
 
-        // Nền trời & nước cố định theo chiều dọc camera
+        // Nền trời & nước chuyển sắc nhẹ theo vùng khi bơi sang trái <-> phải dọc hồ dài!
         const waterScreenY = SURFACE_Y - state.camY;
+        const zoneProg = WORLD_W > VW ? Math.max(0, Math.min(1, state.camX / (WORLD_W - VW))) : 0;
         if (waterScreenY > 0) {
           const sky = ctx.createLinearGradient(0, 0, 0, waterScreenY);
           if (st.night) { sky.addColorStop(0, '#071429'); sky.addColorStop(1, '#14335E'); }
@@ -3078,6 +3176,33 @@
         bg.addColorStop(0, st.water[0]); bg.addColorStop(0.28, st.water[1]);
         bg.addColorStop(0.68, st.water[2]); bg.addColorStop(1, st.water[3]);
         ctx.fillStyle = bg; ctx.fillRect(0, Math.max(0, waterScreenY), VW, VH - Math.max(0, waterScreenY));
+
+        // Chuyển sắc thái nước theo vùng ngang (Vịnh San Hô ấm -> Rừng Tảo lục bảo -> Di Tích sâu thẳm)
+        if (!st.night && WORLD_W > VW + 40) {
+          if (zoneProg > 0.25 && zoneProg < 0.78) {
+            const k = 1 - Math.abs(zoneProg - 0.52) / 0.27;
+            ctx.fillStyle = `rgba(16, 185, 129, ${(k * 0.14).toFixed(3)})`;
+            ctx.fillRect(0, Math.max(0, waterScreenY), VW, VH - Math.max(0, waterScreenY));
+          } else if (zoneProg >= 0.68) {
+            const k = Math.min(1, (zoneProg - 0.68) / 0.32);
+            ctx.fillStyle = `rgba(30, 27, 92, ${(k * 0.2).toFixed(3)})`;
+            ctx.fillRect(0, Math.max(0, waterScreenY), VW, VH - Math.max(0, waterScreenY));
+          }
+        }
+
+        // 2 lớp dãy núi đá ngầm Parallax tạo cảm giác bơi dọc hồ rất dài!
+        ctx.save();
+        ctx.fillStyle = st.night ? 'rgba(18, 34, 62, 0.45)' : 'rgba(12, 92, 138, 0.22)';
+        scenery.farHills.forEach((h) => {
+          const hx = h.x - state.camX * 0.3;
+          ctx.beginPath(); ctx.ellipse(hx + h.w * 0.5, VH - 14, h.w * 0.65, h.h, 0, Math.PI, 0); ctx.fill();
+        });
+        ctx.fillStyle = st.night ? 'rgba(26, 48, 82, 0.5)' : 'rgba(10, 76, 118, 0.28)';
+        scenery.midHills.forEach((h) => {
+          const hx = h.x - state.camX * 0.6;
+          ctx.beginPath(); ctx.ellipse(hx + h.w * 0.5, VH - 12, h.w * 0.6, h.h, 0, Math.PI, 0); ctx.fill();
+        });
+        ctx.restore();
 
         if (!st.night) {
           for (let i = 0; i < 5; i++) {
